@@ -9,3 +9,7 @@ Projet Symfony réalisé dans le cadre de la formation Développeur web et web m
 ## Démo du challenge 12
 
 [Voir la démo : validation du formulaire des séries](docs/demo-challenge12.mp4)
+
+## Démo du challenge 15
+
+[Voir la démo : exécution des fixtures et navigation](docs/demo-challenge15.mp4)
