@@ -1,6 +1,7 @@
 <?php
 namespace App\Controller;
 
+use App\Service\Slugify;
 use App\Form\ProgramType;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -28,13 +29,16 @@ class ProgramController extends AbstractController
         ]);
     }
     #[Route('/new', name: 'new')]
-    public function new(Request $request, EntityManagerInterface $entityManager): Response
+    public function new(Request $request, EntityManagerInterface $entityManager, Slugify $slugify): Response
     {
         $program = new Program();
         $form = $this->createForm(ProgramType::class, $program);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $slug = $slugify->generate($program->getTitle());
+            $program->setSlug($slug);
+
             $entityManager->persist($program);
             $entityManager->flush();
 
@@ -45,8 +49,8 @@ class ProgramController extends AbstractController
             'form' => $form,
         ]);
     }
-    #[Route('/{id}', name: 'show', requirements: ['id' => '\d+'], methods: ['GET'])]
-    public function show(Program $program): Response
+    #[Route('/{slug}', name: 'show', methods: ['GET'])]
+    public function show(#[MapEntity(mapping: ['slug' => 'slug'])] Program $program): Response
     {
         $seasons = $program->getSeasons();
 
@@ -56,16 +60,16 @@ class ProgramController extends AbstractController
         ]);
     }
 
-    #[Route('/{programId}/seasons/{seasonId}', name: 'season_show', requirements: ['programId' => '\d+', 'seasonId' => '\d+'], methods: ['GET'])]
-    public function showSeason (#[MapEntity(id: 'programId')] Program $program, #[MapEntity(id: 'seasonId')] Season $season): Response
+    #[Route('/{programSlug}/seasons/{seasonId}', name: 'season_show', requirements: ['seasonId' => '\d+'], methods: ['GET'])]
+    public function showSeason (#[MapEntity(mapping: ['programSlug' => 'slug'])] Program $program, #[MapEntity(id: 'seasonId')] Season $season): Response
     {
         return $this->render('program/season_show.html.twig', [
             'program' => $program,
             'season' => $season,
         ]);
     }
-    #[Route('/{programId}/season/{seasonId}/episode/{episodeId}', name: 'episode_show', requirements: ['programId' => '\d+', 'seasonId' => '\d+', 'episodeId' => '\d+'], methods: ['GET'])]
-    public function showEpisode(#[MapEntity(id: 'programId')] Program $program, #[MapEntity(id: 'seasonId')] Season $season, #[MapEntity(id: 'episodeId')] Episode $episode): Response
+    #[Route('/{programSlug}/season/{seasonId}/episode/{episodeSlug}', name: 'episode_show', requirements: ['seasonId' => '\d+'], methods: ['GET'])]
+    public function showEpisode(#[MapEntity(mapping: ['programSlug' => 'slug'])] Program $program, #[MapEntity(id: 'seasonId')] Season $season, #[MapEntity(mapping: ['episodeSlug' => 'slug'])] Episode $episode): Response
     {
         return $this->render('program/episode_show.html.twig', [
             'program' => $program,
