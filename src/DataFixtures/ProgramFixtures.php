@@ -2,6 +2,7 @@
 
 namespace App\DataFixtures;
 
+use App\Service\Slugify;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Common\DataFixtures\DependentFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
@@ -39,6 +40,9 @@ class ProgramFixtures extends Fixture implements DependentFixtureInterface
             'category' => 'category_3',
         ],
     ];
+    public function __construct(private Slugify $slugify)
+    {
+    }
     public function load(ObjectManager $manager): void
     {
             foreach (self::PROGRAMS as $key => $programData) {
@@ -46,6 +50,7 @@ class ProgramFixtures extends Fixture implements DependentFixtureInterface
             $program->setTitle($programData['title']);
             $program->setSummary($programData['summary']);
             $program->setCategory($this->getReference($programData['category'], Category::class));
+            $program->setSlug($this->slugify->generate($programData['title']));
 
             for ($i = 0; $i < 5; $i++) {
                 $program->addActor($this->getReference('actor_' . $i, Actor::class));
